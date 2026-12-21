@@ -14,7 +14,8 @@
     "db": "docker compose up -d --wait",
     "test:db": "npm run build && node --test db-test/persistence.test.mjs",
     "preview": "tsx src/server.ts --preview-only",
-    "db:stop": "docker compose down"
+    "db:stop": "docker compose down",
+    "start:cloud": "node dist/cloud.js"
   },
   "type": "module",
   "private": true,

@@ -1,0 +1,24 @@
+{
+  "info": {
+    "name": "Public simulated auction",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key":"baseUrl","value":"http://127.0.0.1:10000"}],
+  "item": [
+    {
+      "name": "Read round zero",
+      "request": {"method":"GET","url":"{{baseUrl}}/api/demo/0","header":[{"key":"Origin","value":"https://dp-devs-0.github.io"}]},
+      "event": [{"listen":"test","script":{"type":"text/javascript","exec":[
+        "pm.test('Available',()=>pm.response.to.have.status(200))",
+        "pm.test('Pages origin',()=>pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('https://dp-devs-0.github.io'))",
+        "const s=pm.response.json()",
+        "pm.test('Simulation only',()=>{pm.expect(s.source).to.eql('simulation');pm.expect(s.round).to.eql(0);pm.expect(s.teams.length).to.eql(10);pm.expect(s.players.length).to.eql(180)})"
+      ]}}]
+    },
+    {
+      "name":"No public refresh route",
+      "request":{"method":"POST","url":"{{baseUrl}}/api/v1/auctions/2027/refresh"},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Local refresh is absent',()=>pm.response.to.have.status(404))"]}}]
+    }
+  ]
+}

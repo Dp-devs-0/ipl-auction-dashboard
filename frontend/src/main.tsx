@@ -109,7 +109,7 @@ function Centre({data:d,choose,all,refresh,busy,checked}:{checked:string,all:()=
   const top=[...sold].sort((a,b)=>b.winningBid-a.winningBid).slice(0,5)
   return <div className="centre panel">
     <div className="intro"><div><h1>IPL Auction Centre</h1><small>2027 season &middot; {d.auction.venue} &middot; {d.auction.status}</small></div>
-      <button className="outline" disabled={busy} onClick={refresh}><RefreshCw size={14}/>{demo?'Simulate':busy?'Refreshing':'Refresh'}</button></div>
+      <button className="outline" disabled={busy} onClick={refresh}><RefreshCw size={14}/>{busy?'Loading':demo?'Simulate':'Refresh'}</button></div>
     <div className="source">{demo?<><b>Simulated demo</b> Fictional players and bids. Unofficial learning project.</>:<><b>Official auction snapshot</b> Saved {new Date(d.savedAt).toLocaleString('en-IN')}<span role="status">{checked&&!busy?'Checked '+checked:''}</span></>}</div>
     <section><h2>Select franchise</h2><div className="picker">
       <button onClick={all}>All teams</button>
@@ -150,7 +150,7 @@ function Centre({data:d,choose,all,refresh,busy,checked}:{checked:string,all:()=
         </section>
       </div>
     </div>
-    <section><button className="wide primary" disabled={busy} onClick={refresh}><RefreshCw size={15}/>{demo?'Simulate another auction':busy?'Refreshing':'Refresh auction data'}</button></section>
+    <section><button className="wide primary" disabled={busy} onClick={refresh}><RefreshCw size={15}/>{busy?'Loading':demo?'Simulate another auction':'Refresh auction data'}</button></section>
   </div>
 }
 function App(){
@@ -167,13 +167,13 @@ function App(){
       <nav aria-label="Auction views">{[LayoutGrid,Users,Shield,ChartColumn].map((Icon,i)=><button key={i} aria-current={tab===i?'page':undefined} onClick={()=>navigate(i)}><Icon size={17}/>{tabs[i]}</button>)}</nav>
     </div></header>
     <main className="wrap" ref={main} tabIndex={-1} id="content" aria-label={tabs[tab]}>
-      {a.error&&<div className="alert" role="alert">{a.error} <button onClick={a.retry}>{d?'Reload saved results':'Retry'}</button></div>}
+      {a.error&&<div className="alert" role="alert">{a.error} <button onClick={a.retry}>{d&&!demo?'Reload saved results':'Retry'}</button></div>}
       {d&&a.archive?<>
       {tab===0?<Centre all={()=>navigate(2)} checked={a.checked} data={d} choose={id=>navigate(1,id)} refresh={a.refresh} busy={a.busy}/>:
       tab===1?<Results choose={id=>navigate(1,id)} data={d} key={team||'all'} initial={team}/>:
       tab===3?<Analytics data={d} choose={id=>navigate(1,id)}/>:<Purses all data={d} choose={id=>navigate(1,id)}/>}</>:
       a.error?null:
-      <section className="panel empty">Loading saved auction…</section>}
+      <section className="panel empty">{demo?'Loading the demo. The service may take a minute to wake up.':'Loading saved auction…'}</section>}
     </main>
   </>
 }
