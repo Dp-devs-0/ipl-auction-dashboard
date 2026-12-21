@@ -1,0 +1,36 @@
+[
+  {
+    "$match": {
+      "source": "synthetic",
+      "season": 2027
+    }
+  },
+  {
+    "$unwind": "$teams"
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "team": "$teams.name",
+      "bought": "$teams.playersBought",
+      "spentCr": {
+        "$divide": [
+          "$teams.purseSpent",
+          10000000
+        ]
+      },
+      "remainingCr": {
+        "$divide": [
+          "$teams.purseRemaining",
+          10000000
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "remainingCr": -1,
+      "team": 1
+    }
+  }
+]

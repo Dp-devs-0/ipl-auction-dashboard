@@ -1,0 +1,327 @@
+{
+  "info": {
+    "name": "Manual auction simulation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Invalid",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "241"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "pm.test('Error',()=>pm.expect(b.error.code).eq('INVALID_LOT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "First",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "120"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const s=b.snapshot;",
+              "pm.test('Snapshot',()=>{",
+              "  pm.expect(s.source).eq('synthetic');",
+              "  pm.expect(s.version).eq(1);",
+              "  pm.expect(s.scenario).eq('lot-120');",
+              "  pm.expect(s.players.length).eq(240);",
+              "  pm.expect(s.teams.length).eq(10);",
+              "  pm.expect(b.changed).eq(true);",
+              "});",
+              "pm.test('Sale and purse',()=>{",
+              "  const p=s.players.find(x=>x.id==='L121');",
+              "  pm.expect(p.status).eq('PENDING');",
+              "  ",
+              "  pm.expect(s.teams.find(t=>t.id==='T8').purseRemaining).eq(600500000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "120"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const s=b.snapshot;",
+              "pm.test('Snapshot',()=>{",
+              "  pm.expect(s.source).eq('synthetic');",
+              "  pm.expect(s.version).eq(1);",
+              "  pm.expect(s.scenario).eq('lot-120');",
+              "  pm.expect(s.players.length).eq(240);",
+              "  pm.expect(s.teams.length).eq(10);",
+              "  pm.expect(b.changed).eq(false);",
+              "});",
+              "pm.test('Sale and purse',()=>{",
+              "  const p=s.players.find(x=>x.id==='L121');",
+              "  pm.expect(p.status).eq('PENDING');",
+              "  ",
+              "  pm.expect(s.teams.find(t=>t.id==='T8').purseRemaining).eq(600500000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sale",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "121"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const s=b.snapshot;",
+              "pm.test('Snapshot',()=>{",
+              "  pm.expect(s.source).eq('synthetic');",
+              "  pm.expect(s.version).eq(2);",
+              "  pm.expect(s.scenario).eq('lot-121');",
+              "  pm.expect(s.players.length).eq(240);",
+              "  pm.expect(s.teams.length).eq(10);",
+              "  pm.expect(b.changed).eq(true);",
+              "});",
+              "pm.test('Sale and purse',()=>{",
+              "  const p=s.players.find(x=>x.id==='L121');",
+              "  pm.expect(p.status).eq('SOLD');",
+              "  pm.expect(p.teamId).eq('T8'); pm.expect(p.winningBid).eq(61000000);",
+              "  pm.expect(s.teams.find(t=>t.id==='T8').purseRemaining).eq(539500000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Older",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "120"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "pm.test('Error',()=>pm.expect(b.error.code).eq('OLDER_SNAPSHOT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limit",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "122"
+          },
+          {
+            "key": "X-Demo-Scenario",
+            "value": "limited"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 429',()=>pm.response.to.have.status(429));",
+              "pm.test('Error',()=>pm.expect(b.error.code).eq('MOCK_LIMITED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cooldown",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/refresh",
+        "header": [
+          {
+            "key": "X-Auction-Lot",
+            "value": "122"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 429',()=>pm.response.to.have.status(429));",
+              "pm.test('Error',()=>pm.expect(b.error.code).eq('SYNC_COOLDOWN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Status",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/sync/status",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Manual only',()=>{",
+              "  pm.expect(b.polling).eq(false);",
+              "  pm.expect(b.lastSuccess.version).eq(2);",
+              "  pm.expect(b.lastFailure.code).eq('MOCK_LIMITED');",
+              "  pm.expect(b.retryAt).a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stored",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/stored",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b=pm.response.json();",
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const s=b.snapshot;",
+              "pm.test('Snapshot',()=>{",
+              "  pm.expect(s.source).eq('synthetic');",
+              "  pm.expect(s.version).eq(2);",
+              "  pm.expect(s.scenario).eq('lot-121');",
+              "  pm.expect(s.players.length).eq(240);",
+              "  pm.expect(s.teams.length).eq(10);",
+              "  pm.expect(b.freshness).eq('unverified');",
+              "});",
+              "pm.test('Sale and purse',()=>{",
+              "  const p=s.players.find(x=>x.id==='L121');",
+              "  pm.expect(p.status).eq('SOLD');",
+              "  pm.expect(p.teamId).eq('T8'); pm.expect(p.winningBid).eq(61000000);",
+              "  pm.expect(s.teams.find(t=>t.id==='T8').purseRemaining).eq(539500000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

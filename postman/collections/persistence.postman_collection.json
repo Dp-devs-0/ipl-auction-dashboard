@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Auction persistence | Isolated practice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Empty database",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/stored",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Expected error', () => pm.expect(b.error.code).eq('NO_SAVED_SNAPSHOT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Initial save",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/save",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Saved version and source', () => {",
+              "  pm.expect(b.snapshot.version).eq(1);",
+              "  pm.expect(b.snapshot.source).eq('synthetic');",
+              "  pm.expect(b.snapshot.contentHash).match(/^[a-f0-9]{64}$/);",
+              "  pm.expect(b.snapshot.teams.find(t=>t.id==='A').purseRemaining).eq(9000000);",
+              "});",
+              "pm.test('Write outcome', () => pm.expect(b.changed).eq(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat save",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/save",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Saved version and source', () => {",
+              "  pm.expect(b.snapshot.version).eq(1);",
+              "  pm.expect(b.snapshot.source).eq('synthetic');",
+              "  pm.expect(b.snapshot.contentHash).match(/^[a-f0-9]{64}$/);",
+              "  pm.expect(b.snapshot.teams.find(t=>t.id==='A').purseRemaining).eq(9000000);",
+              "});",
+              "pm.test('Write outcome', () => pm.expect(b.changed).eq(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "New sale",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/save",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Saved version and source', () => {",
+              "  pm.expect(b.snapshot.version).eq(2);",
+              "  pm.expect(b.snapshot.source).eq('synthetic');",
+              "  pm.expect(b.snapshot.contentHash).match(/^[a-f0-9]{64}$/);",
+              "  pm.expect(b.snapshot.teams.find(t=>t.id==='A').purseRemaining).eq(6000000);",
+              "});",
+              "pm.test('Write outcome', () => pm.expect(b.changed).eq(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Older data",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/save",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Expected error', () => pm.expect(b.error.code).eq('OLDER_SNAPSHOT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rate limit",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/save",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "limited"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+              "pm.test('Expected error', () => pm.expect(b.error.code).eq('MOCK_LIMITED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read latest",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3003/api/v1/auctions/2027/snapshot/stored",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Saved version and source', () => {",
+              "  pm.expect(b.snapshot.version).eq(2);",
+              "  pm.expect(b.snapshot.source).eq('synthetic');",
+              "  pm.expect(b.snapshot.contentHash).match(/^[a-f0-9]{64}$/);",
+              "  pm.expect(b.snapshot.teams.find(t=>t.id==='A').purseRemaining).eq(6000000);",
+              "});",
+              "pm.test('Write outcome', () => pm.expect(b.freshness).eq('unverified'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

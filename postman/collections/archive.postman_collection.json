@@ -1,0 +1,30 @@
+{
+  "info": {
+    "name": "Local IPL 2027 archive",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Read stored results",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2027/snapshot/stored"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Local read succeeds',()=>pm.response.to.have.status(200))",
+              "const body=pm.response.json(), s=body.snapshot",
+              "pm.test('Manual only',()=>{pm.expect(body.polling).to.equal(false);pm.expect(body.manual).to.equal(true);pm.expect(body.database).to.equal('auction_live')})",
+              "pm.test('Official document',()=>{pm.expect(s._id).to.equal('ipl-2027-official-once');pm.expect(s.source).to.equal('official');pm.expect(s.partial).to.equal(false)})",
+              "pm.test('Complete results',()=>{pm.expect(s.teams.length).to.equal(10);pm.expect(s.players.filter(p=>p.status==='sold').length).to.equal(s.teams.reduce((n,t)=>n+t.playersBought,0));pm.expect(s.players.some(p=>p.status==='unsold')).to.equal(true)})"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

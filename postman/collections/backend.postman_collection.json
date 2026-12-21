@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Auction backend | Local only",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/health",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Synthetic, polling off', () => pm.expect(b).eql({status:'ok',source:'synthetic',polling:false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Before sale",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2027/snapshot",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Mock snapshot', () => {",
+              "  pm.expect(b.source).eq('synthetic');",
+              "  pm.expect(b.scenario).eq('before');",
+              "  pm.expect(b.season).eq(2027);",
+              "  pm.expect(b.players.length).eq(5);",
+              "});",
+              "pm.test('Sale and balance', () => {",
+              "  const p = b.players.find(p => p.id === 'P4');",
+              "  pm.expect(p.status).eq('PENDING');",
+              "  pm.expect(p).not.to.have.property('winningBid');",
+              "  pm.expect(b.teams.find(t => t.id === 'A').purseRemaining).eq(9000000);",
+              "  pm.expect(b.topBuy.id).eq('P2');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "After sale",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2027/snapshot",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Mock snapshot', () => {",
+              "  pm.expect(b.source).eq('synthetic');",
+              "  pm.expect(b.scenario).eq('after');",
+              "  pm.expect(b.season).eq(2027);",
+              "  pm.expect(b.players.length).eq(5);",
+              "});",
+              "pm.test('Sale and balance', () => {",
+              "  const p = b.players.find(p => p.id === 'P4');",
+              "  pm.expect(p.status).eq('SOLD');",
+              "  pm.expect(p.teamId).eq('A'); pm.expect(p.winningBid).eq(3000000);",
+              "  pm.expect(b.teams.find(t => t.id === 'A').purseRemaining).eq(6000000);",
+              "  pm.expect(b.topBuy.id).eq('P4');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limited",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2027/snapshot",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "limited"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Error code', () => pm.expect(b.error.code).eq('MOCK_LIMITED'));",
+              "pm.test('Retry guidance', () => pm.expect(pm.response.headers.get('Retry-After')).eq('60'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown scenario",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2027/snapshot",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "invalid"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Error code', () => pm.expect(b.error.code).eq('INVALID_SCENARIO'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown season",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/v1/auctions/2026/snapshot",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Error code', () => pm.expect(b.error.code).eq('UNKNOWN_SEASON'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing route",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/missing",
+        "header": []
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON, no caching', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).includes('application/json');",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).eq('no-store');",
+              "});",
+              "pm.test('Error code', () => pm.expect(b.error.code).eq('NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

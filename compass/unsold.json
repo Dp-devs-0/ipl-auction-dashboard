@@ -1,0 +1,29 @@
+[
+  {
+    "$match": {
+      "source": "synthetic",
+      "season": 2027
+    }
+  },
+  {
+    "$unwind": "$players"
+  },
+  {
+    "$match": {
+      "players.status": "UNSOLD"
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "player": "$players.displayName",
+      "role": "$players.role",
+      "baseCr": {
+        "$divide": [
+          "$players.basePrice",
+          10000000
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "Auction practice | Synthetic only",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "before sold",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/sold",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).to.eql([\"P1\",\"P2\"]);",
+              "d.players.forEach(p=>{pm.expect(p.winningBid).above(0); pm.expect(p.soldTeam.name).a('string')});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "before teams",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/teams",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.teams[0].purseRemaining).eq(9000000);",
+              "d.teams.forEach(t=>pm.expect(t.purseSpent+t.purseRemaining).eq(t.purseTotal));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "before details",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/details",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " ",
+              " pm.expect(d.status).eq('IN_PROGRESS');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "before sold?filter=top_buys",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/sold?filter=top_buys",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P2\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "before unsold",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/unsold",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P3\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "before to-be-auctioned",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/to-be-auctioned",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:00:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P4\",\"P5\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after sold",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/sold",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).to.eql([\"P1\",\"P2\",\"P4\"]);",
+              "d.players.forEach(p=>{pm.expect(p.winningBid).above(0); pm.expect(p.soldTeam.name).a('string')});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after teams",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/teams",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.teams[0].purseRemaining).eq(6000000);",
+              "d.teams.forEach(t=>pm.expect(t.purseSpent+t.purseRemaining).eq(t.purseTotal));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after details",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/details",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " ",
+              " pm.expect(d.status).eq('IN_PROGRESS');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after sold?filter=top_buys",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/sold?filter=top_buys",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P4\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after unsold",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/unsold",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P3\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after to-be-auctioned",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/to-be-auctioned",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "after"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 200',()=>{",
+              " pm.response.to.have.status(200);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(200);",
+              " pm.expect(d.seasonYear).eq(2027);",
+              " pm.expect(d.lastUpdatedAt).eq('2027-01-01T10:01:00Z');",
+              " pm.expect(d.meta.total).eq((d.players||d.teams).length);",
+              " pm.expect(d.players.map(p=>p.id)).eql([\"P5\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "limited sold",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/sold",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "limited"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 429',()=>{",
+              " pm.response.to.have.status(429);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(429);",
+              " pm.expect(d).eq(null);",
+              " pm.expect(pm.response.headers.get('Retry-After')).eq('60');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing unknown",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4617/api/bff/auction/2027/unknown",
+        "header": [
+          {
+            "key": "X-Demo-Scenario",
+            "value": "before"
+          }
+        ]
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Synthetic HTTP 404',()=>{",
+              " pm.response.to.have.status(404);",
+              " pm.expect(pm.response.headers.get('X-Data-Source')).eq('synthetic');",
+              "});",
+              "pm.test('Scenario data matches',()=>{",
+              " const body=pm.response.json(), d=body.data;",
+              " pm.expect(body.status).eq(404);",
+              " pm.expect(d).eq(null);",
+              " pm.expect(body.error.message).eq('Unknown mock route');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

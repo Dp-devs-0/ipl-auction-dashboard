@@ -1,0 +1,48 @@
+[
+  {
+    "$match": {
+      "source": "synthetic",
+      "season": 2027
+    }
+  },
+  {
+    "$unwind": "$players"
+  },
+  {
+    "$match": {
+      "players.status": "SOLD"
+    }
+  },
+  {
+    "$sort": {
+      "players.winningBid": -1,
+      "players.displayName": 1
+    }
+  },
+  {
+    "$limit": 5
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "player": "$players.displayName",
+      "team": {
+        "$arrayElemAt": [
+          "$teams.name",
+          {
+            "$indexOfArray": [
+              "$teams.id",
+              "$players.teamId"
+            ]
+          }
+        ]
+      },
+      "bidCr": {
+        "$divide": [
+          "$players.winningBid",
+          10000000
+        ]
+      }
+    }
+  }
+]
