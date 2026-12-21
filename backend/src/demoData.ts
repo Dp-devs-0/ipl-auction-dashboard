@@ -1,26 +1,86 @@
-const clubs = ['Chennai Super Kings','Delhi Capitals','Gujarat Titans','Kolkata Knight Riders',
-  'Lucknow Super Giants','Mumbai Indians','Punjab Kings','Rajasthan Royals',
-  'Royal Challengers Bengaluru','Sunrisers Hyderabad']
-const codes = ['CSK','DC','GT','KKR','LSG','MI','PBKS','RR','RCB','SRH']
-const first='Ari Bela Cyrus Dara Ezra Finn Gia Hari Ivo Jai Kian Leo Mira Nico Omi Pia Ravi Sam Tara Uma'.split(' ')
-const last='Vale Moss North River Brook Sage Pike Fern Steel Gale Snow West Ray Lake Ash Frost Birch Rush Stone Finch'.split(' ')
-export function playerName(i:number){return first[i%20]+' '+last[Math.floor(i/20)]}
+const clubs = [
+  'Chennai Super Kings',
+  'Delhi Capitals',
+  'Gujarat Titans',
+  'Kolkata Knight Riders',
+  'Lucknow Super Giants',
+  'Mumbai Indians',
+  'Punjab Kings',
+  'Rajasthan Royals',
+  'Royal Challengers Bengaluru',
+  'Sunrisers Hyderabad',
+]
+export const teamCodes = ['CSK', 'DC', 'GT', 'KKR', 'LSG', 'MI', 'PBKS', 'RR', 'RCB', 'SRH']
+const firstNames =
+  'Ari Bela Cyrus Dara Ezra Finn Gia Hari Ivo Jai Kian Leo Mira Nico Omi Pia Ravi Sam Tara Uma'.split(
+    ' ',
+  )
+const surnames =
+  'Vale Moss North River Brook Sage Pike Fern Steel Gale Snow West Ray Lake Ash Frost Birch Rush Stone Finch'.split(
+    ' ',
+  )
 
-export function makeRound(round:number){
-  const players=Array.from({length:180},(_,i)=>{
-    const team=(i+round)%10
-    const sold=i<60+(round%5)*4
-    return {id:String(i),displayName:playerName(i),serialNo:i+1,setNumber:1+Math.floor(i/10),
-      role:['Batter','Bowler','Wicketkeeper','All-rounder'][(i*7+Math.floor(i/10))%4],
-      basePrice:0.3,status:sold?'sold':'unsold',teamId:sold?codes[team]:null,
-      winningBid:sold?(50+((i*137+round*53)%775))/100:null}
+export const ROUND_COUNT = 10
+export const RETAINED_PER_TEAM = 15
+const PLAYER_COUNT = 180
+const PLAYERS_PER_SET = 10
+const roles = ['Batter', 'Bowler', 'Wicketkeeper', 'All-rounder']
+
+export function playerName(index: number) {
+  const first = firstNames[index % firstNames.length]
+  const last = surnames[Math.floor(index / firstNames.length)]
+  return first + ' ' + last
+}
+
+// Use repeatable bids so a browser demo and a freshly seeded cluster agree.
+function bidInCrores(index: number, round: number) {
+  const bidInLakhs = 50 + ((index * 137 + round * 53) % 775)
+  return bidInLakhs / 100
+}
+
+function makePlayers(round: number) {
+  const soldCount = 60 + (round % 5) * 4
+  return Array.from({ length: PLAYER_COUNT }, (_, index) => {
+    const teamIndex = (index + round) % teamCodes.length
+    const sold = index < soldCount
+    const setIndex = Math.floor(index / PLAYERS_PER_SET)
+    return {
+      id: String(index),
+      displayName: playerName(index),
+      serialNo: index + 1,
+      setNumber: setIndex + 1,
+      role: roles[(index * 7 + setIndex) % roles.length],
+      basePrice: 0.3,
+      status: sold ? 'sold' : 'unsold',
+      teamId: sold ? teamCodes[teamIndex] : null,
+      winningBid: sold ? bidInCrores(index, round) : null,
+    }
   })
-  const teams=clubs.map((name,i)=>{
-    const id=codes[i], buys=players.filter(p=>p.teamId===id)
-    const spent=buys.reduce((s,p)=>s+(p.winningBid??0),0)
-    return {id,name,shortName:id,playersBought:buys.length,totalPlayers:15+buys.length,
-      overseas:4+i%5,purseTotal:130,purseRemaining:60+i-spent}
+}
+export function makeRound(round: number) {
+  const players = makePlayers(round)
+  const teams = clubs.map((name, index) => {
+    const id = teamCodes[index]
+    const purchases = players.filter((player) => player.teamId === id)
+    const spent = purchases.reduce((sum, player) => sum + (player.winningBid ?? 0), 0)
+    const openingPurse = 60 + index
+    return {
+      id,
+      name,
+      shortName: id,
+      playersBought: purchases.length,
+      totalPlayers: RETAINED_PER_TEAM + purchases.length,
+      overseas: 4 + (index % 5),
+      purseTotal: 130,
+      purseRemaining: openingPurse - spent,
+    }
   })
-  const snapshot={players,teams,season:2027,auction:{venue:'Practice auction',status:'completed'}}
-  return {...snapshot,source:"simulation" as const,round}
+  return {
+    players,
+    teams,
+    season: 2027,
+    auction: { venue: 'Practice auction', status: 'completed' },
+    source: 'simulation' as const,
+    round,
+  }
 }
