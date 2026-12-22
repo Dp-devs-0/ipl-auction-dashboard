@@ -1,5 +1,7 @@
 import type { Snapshot } from './useAuction'
 import { Club, formatCrores, teamColor } from './presentation'
+import { PageBanner } from './PageBanner'
+
 export function Franchises({
   data,
   onSelectTeam,
@@ -7,31 +9,39 @@ export function Franchises({
   data: Snapshot
   onSelectTeam: (id: string) => void
 }) {
-  const teamsByPurse = [...data.teams].sort((a, b) => b.purseRemaining - a.purseRemaining)
+  const teams = [...data.teams].sort((a, b) => b.purseRemaining - a.purseRemaining)
   return (
-    <section className="panel purses">
-      <div className="heading">
-        <h2>Franchises</h2>
-      </div>
-      <div className="clubs">
-        {teamsByPurse.map((franchise) => (
-          <button className="team" key={franchise.id} onClick={() => onSelectTeam(franchise.id)}>
-            <div>
-              <Club team={franchise} />
-              <strong>{formatCrores(franchise.purseRemaining)}</strong>
-            </div>
-            <div className="rail">
-              <div
-                style={{
-                  background: teamColor(franchise),
-                  width: (100 * franchise.purseRemaining) / franchise.purseTotal + '%',
-                }}
-              />
-            </div>
-            <small>{franchise.totalPlayers} in squad · View squad ↗</small>
-          </button>
-        ))}
-      </div>
-    </section>
+    <>
+      <PageBanner title="Team purses" data={data} />
+      <section className="purses">
+        <h2>Remaining purse by franchise</h2>
+        <p>Each bar shows the share of the opening auction purse left after purchases.</p>
+        <div className="clubs">
+          {teams.map((team) => {
+            const spent = data.players.reduce((sum, player) =>
+              player.status === 'sold' && player.teamId === team.id
+                ? sum + player.winningBid
+                : sum, 0)
+            const opening = team.purseRemaining + spent
+            const percent = opening ? 100 * team.purseRemaining / opening : 0
+            return (
+              <button className="team panel" key={team.id} onClick={() => onSelectTeam(team.id)}>
+                <div>
+                  <Club team={team} />
+                  <strong>{formatCrores(team.purseRemaining)}</strong>
+                </div>
+                <div className="rail">
+                  <div style={{ background: teamColor(team), width: percent + '%' }} />
+                </div>
+                <div>
+                  <small>Opening {formatCrores(opening)}</small>
+                  <small>{team.totalPlayers} players · View squad ↗</small>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+    </>
   )
 }

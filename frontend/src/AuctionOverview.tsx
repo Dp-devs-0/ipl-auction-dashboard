@@ -3,7 +3,8 @@ import type { Snapshot } from './useAuction'
 import { demo, formatCrores, teamColor, Portrait } from './presentation'
 import { PlayerResults } from './Players'
 import { RefreshCw } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { PageBanner } from './PageBanner'
+import { Crest } from './TeamProfile'
 const MAX_SQUAD_SIZE = 25
 const MAX_OVERSEAS_PLAYERS = 8
 const slots = (n: number, label = '') => n + ' ' + label + (n === 1 ? 'slot' : 'slots')
@@ -31,11 +32,11 @@ export function AuctionOverview({
     ['Total spending', formatCrores(sold.reduce((n, player) => n + player.winningBid, 0))],
     ['Players sold', sold.length],
     [
-      'Combined remaining purse',
+      'Remaining purse',
       formatCrores(snapshot.teams.reduce((n, franchise) => n + franchise.purseRemaining, 0)),
     ],
     [
-      'Remaining squad slots',
+      'Open squad slots',
       snapshot.teams.reduce((n, franchise) => n + MAX_SQUAD_SIZE - franchise.totalPlayers, 0),
     ],
   ]
@@ -57,19 +58,13 @@ export function AuctionOverview({
   )
   const topPurchases = [...sold].sort((a, b) => b.winningBid - a.winningBid).slice(0, 5)
   return (
-    <div className="centre panel">
-      <div className="intro">
-        <div>
-          <h1>IPL Auction Centre</h1>
-          <small>
-            2027 season &middot; {snapshot.auction.venue} &middot; {snapshot.auction.status}
-          </small>
-        </div>
-        <button className="outline" disabled={busy} onClick={refresh}>
-          <RefreshCw size={14} />
+    <div className="centre">
+      <PageBanner title="Auction overview" data={snapshot}>
+        <button className="primary" disabled={busy} onClick={refresh}>
+          <RefreshCw size={16} />
           {busy ? 'Loading' : demo ? 'Simulate' : 'Refresh'}
         </button>
-      </div>
+      </PageBanner>
       <div className="source">
         {demo ? (
           <>
@@ -84,17 +79,14 @@ export function AuctionOverview({
         )}
       </div>
       <section>
-        <h2>Select franchise</h2>
-        <div className="picker">
-          <button onClick={onViewTeams}>All teams</button>
+        <div className="teamChoices" role="group" aria-label="Select franchise">
           {snapshot.teams.map((franchise) => (
             <button
               key={franchise.id}
               title={franchise.name}
-              style={{ '--club': teamColor(franchise) } as CSSProperties}
               onClick={() => onSelectTeam(franchise.id)}
             >
-              <i style={{ background: 'var(--club)' }} />
+              <Crest team={franchise} />
               {franchise.shortName}
             </button>
           ))}
@@ -109,7 +101,7 @@ export function AuctionOverview({
         ))}
       </div>
       <div className="columns">
-        <section id="comparison" tabIndex={-1}>
+        <section className="panel" id="comparison" tabIndex={-1}>
           <div className="compare">
             <h2>Team purse comparison</h2>
             <select
@@ -148,9 +140,10 @@ export function AuctionOverview({
               <small>Opening {formatCrores(opening)}</small>
             </button>
           ))}
+          <button className="outline wide" onClick={onViewTeams}>Compare all team purses ↗</button>
         </section>
         <div className="right">
-          <section>
+          <section className="panel">
             <div className="pills">
               {[
                 'Auction sets',
@@ -198,8 +191,8 @@ export function AuctionOverview({
               />
             )}
           </section>
-          <section>
-            <h2>Top 5 biggest purchases</h2>
+          <section className="panel">
+            <h2>Top five purchases</h2>
             {topPurchases.map((player, i) => {
               const franchise = snapshot.teams.find((franchise) => franchise.id === player.teamId)!
               return (

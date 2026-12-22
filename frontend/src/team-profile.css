@@ -1,0 +1,141 @@
+.profile {
+  display: grid;
+  gap: 21px;
+  padding-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.teamChoices, .teamMetrics, .playerCards {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+.teamChoices { grid-template-columns: repeat(10, 1fr); }
+.teamChoices button, .teamMetrics div, .playerCards li,
+.squadTools label, .squadTools select {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.teamChoices button { min-height: 52px; }
+.teamChoices img { width: 34px; height: 34px; object-fit: contain; }
+.teamChoices img[data-club="RR"] { background: #d0217e; border-radius: 50%; padding: 2px; }
+.teamChoices button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--accent) 70%, white);
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.teamBanner {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 32px;
+  align-items: center;
+  min-height: 215px;
+  padding: 28px 42px;
+  border-radius: 22px;
+  background:
+    repeating-radial-gradient(circle at 90% 125%, #fff3 0 2px, transparent 2px 24px),
+    linear-gradient(112deg, color-mix(in srgb,var(--accent) 62%,white), var(--accent));
+}
+.profile[data-team="CSK"] { --gold: #ffbd00; }
+.teamBanner:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg,transparent 15%,var(--gold, transparent));
+  z-index: -2;
+}
+.teamBanner img { width: 15%; height: 155px; object-fit: contain; }
+.teamBanner b { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
+.teamBanner h1 {
+  margin: 6px 0 12px;
+  font: 850 clamp(32px,3.7vw,52px)/1.13 'Manrope Variable',sans-serif;
+  letter-spacing: -.045em;
+  text-transform: none;
+  text-shadow: none;
+}
+.teamBanner i {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  color: #ffffff52;
+  font: italic 700 clamp(110px,14vw,193px)/1 'Barlow Condensed',sans-serif;
+}
+.teamMetrics { grid-template-columns: repeat(4,1fr); }
+.teamMetrics div { position: relative; padding: 18px 22px; border-radius: 17px; }
+.teamMetrics dt, .playerCards p { font-weight: 600; color: var(--muted); }
+.teamMetrics dd { margin: 4px 0 0; font-size: clamp(22px,2.2vw,30px); font-weight: 800; letter-spacing: -.04em; }
+.teamMetrics svg { position: absolute; right: 7%; top: 37%; color: var(--purple); stroke-width: 1.6; }
+.squadTools, .squadTools div, .squadTools label { display: flex; align-items: center; gap: 12px; }
+.squadTools div { margin-right: auto; gap: 26px; }
+.squadTools button { padding: 12px 0; color: var(--muted); }
+.squadTools button[aria-pressed=true] { color: var(--purple); box-shadow: 0 2px currentColor; }
+.squadTools label, .squadTools select { padding: 10px 12px; }
+.squadTools input { width: 140px; border: 0; }
+.resultCount { position: absolute; clip-path: inset(50%); }
+.playerCards { grid-template-columns: repeat(5,minmax(0,1fr)); list-style: none; }
+.playerCards li { overflow: hidden; text-align: center; border-radius: 18px; }
+.cardPhoto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 23px 0;
+  background: linear-gradient(130deg,#14317a 55%,#2156bf 55% 75%,var(--accent) 75%);
+}
+.cardPhoto .portrait {
+  width: clamp(95px,10vw,128px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 4px solid white;
+  font-size: 32px;
+  background: #e5edff;
+  color: #1c418d;
+}
+.cardPhoto > img { position: absolute; right: 10px; bottom: 9px; width: 17%; height: 20%; object-fit: contain; }
+.playerCards h3 { margin: 15px 6px 5px; font-size: 17px; overflow-wrap: anywhere; }
+.playerCards p { margin: 0 6px 17px; font-size: 13px; }
+@media(max-width:1050px) {
+  .teamChoices { gap: 6px; }
+  .teamChoices button { flex-direction: column; padding: 6px 0; gap: 2px; }
+  .teamMetrics svg { width: 17px; top: 12px; }
+  .teamMetrics div { padding: 14px; }
+  .teamMetrics dt { font-size: 12px; }
+  .playerCards { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .squadTools { flex-wrap: wrap; }
+  .squadTools div { gap: 15px; }
+  .teamBanner i { right: 1%; font-size: 100px; }
+  .season { font-size: 0; gap: 0; }
+  .season span { font-size: 12px; }
+}
+@media(max-width:850px) {
+  .teamChoices { grid-template-columns: repeat(5,1fr); }
+  .teamChoices button { flex-direction: row; gap: 5px; font-size: 12px; }
+  .teamBanner { gap: 16px; padding: 20px; min-height: 165px; }
+  .teamBanner img { height: auto; width: 18%; }
+  .teamBanner i, .teamMetrics svg { display: none; }
+  .playerCards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .squadTools div { width: 100%; }
+}
+@media(max-width:640px) {
+  .profile { gap: 14px; padding: 0; }
+  .teamChoices button { flex-direction: column; gap: 1px; }
+  .teamChoices img { width: 26px; height: 26px; }
+  .teamBanner { padding: 16px; gap: 10px; min-height: 145px; }
+  .teamBanner b { font-size: 9px; letter-spacing: .5px; }
+  .teamBanner h1 { font-size: 25px; }
+  .teamBanner button { font-size: 12px; }
+  .teamMetrics, .playerCards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .teamMetrics div { padding: 12px; }
+  .teamMetrics dd { font-size: 20px; }
+  .squadTools { gap: 9px; font-size: 12px; }
+  .squadTools div { justify-content: space-between; gap: 3px; }
+  .squadTools button { gap: 3px; font-size: clamp(10px,3vw,13px); }
+  .squadTools label { flex: 1; min-width: 0; gap: 4px; }
+  .squadTools input { width: 100%; min-width: 0; }
+  .cardPhoto { padding: 15px 0; }
+  .cardPhoto .portrait { width: 81px; }
+  .playerCards h3 { font-size: 14px; }
+  .playerCards p { font-size: 11px; }
+}

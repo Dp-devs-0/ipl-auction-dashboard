@@ -26,6 +26,32 @@ try {
   assert.equal(body.polling, false)
   assert.equal(body.database, 'auction_live')
   const { teams, players } = body.snapshot
+  async function checkLayout(view) {
+    await page.mouse.move(0, 0)
+    for (const width of [1420, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 1420 ? 1000 : 844 })
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        view + ' overflow at ' + width)
+      if (width === 1420 || width === 390) {
+        await page.screenshot({ path: '../evidence/' + view + '-' + width + '.png' })
+      }
+    }
+    await page.setViewportSize({ width: 1420, height: 1000 })
+  }
+  const profile = page.locator('.profile')
+  const cards = profile.locator('.playerCards li')
+  const squadView = (label) => profile.getByRole('button', { name: new RegExp('^' + label) })
+  const openView = (name) => page.locator('nav').getByRole('button', { name, exact: true }).click()
+  await profile.getByRole('heading', { name: 'Chennai Super Kings' }).waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: '../evidence/franchise-desktop.png' })
+  for (const width of [1051, 850, 768, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'profile overflow at ' + width)
+    if (width === 390) await page.screenshot({ path: '../evidence/franchise-mobile.png' })
+  }
+  await page.setViewportSize({ width: 1420, height: 1000 })
+  await openView('Overview')
   await page.locator('.totals,.alert').first().waitFor()
   console.log(
     await page
@@ -33,6 +59,7 @@ try {
       .innerText()
       .then((s) => s.slice(0, 400)),
   )
+  await checkLayout('overview')
   const purse = teams.reduce((sum, t) => sum + t.purseRemaining, 0)
   assert.deepEqual(await page.locator('.totals b').allTextContents(), [
     '\u20b9223.25 Cr',
@@ -68,50 +95,51 @@ try {
     )
   await checkPrivacy()
   await page.locator('.buy').first().click()
-  await page.locator('.squad').getByText('24 players').waitFor()
+  await profile.getByText('Mumbai Indians').waitFor()
   await page.getByRole('button', { name: 'Overview', exact: true }).click()
   await page.locator('.team').first().click()
-  await page.locator('.squad').getByText('Chennai Super Kings').waitFor()
+  await profile.getByText('Chennai Super Kings').waitFor()
   await page.getByRole('button', { name: 'Overview', exact: true }).click()
   await page.getByText('Players', { exact: true }).first().click()
+  await checkLayout('players')
   await page.selectOption('[aria-label="Status"]', 'Unsold')
   await page.getByText('227 results').waitFor()
-  await page.getByText('Franchises', { exact: true }).first().click()
+  await openView('Teams')
+  await profile.getByText('Compare team purses').click()
+  await checkLayout('purses')
   assert.equal(await page.locator('.team').count(), 10)
-  const names = players.filter((p) => p.status === 'sold').map((p) => p.displayName)
+  await page.locator('.team').first().click()
+  const names = []
   for (const t of teams) {
-    await page.locator('.team').filter({ hasText: t.name }).click()
-    const squad = page.locator('.squad')
-    await squad.getByText(t.name, { exact: true }).waitFor()
-    assert.equal(await squad.locator('strong').innerText(), t.totalPlayers + ' players')
-    assert.equal(
-      await squad.locator('.breakdown b').first().innerText(),
-      t.totalPlayers - t.playersBought + ' before auction',
-    )
-    assert.equal(await page.locator('tbody tr').count(), t.playersBought)
-    const earlier = await squad.locator('.roster li').allTextContents()
+    await profile.getByRole('button', { name: t.shortName, exact: true }).click()
+    await profile.getByRole('heading', { name: t.name }).waitFor()
+    await squadView('Full squad').click()
+    assert.equal(await cards.count(), t.totalPlayers)
+    names.push(...await cards.locator('h3').allTextContents())
+    assert.equal(await profile.locator('dd').first().innerText(), '₹' + t.purseRemaining.toFixed(2) + ' Cr')
+    await squadView('Earlier squad').click()
+    assert.equal(await cards.count(), t.totalPlayers - t.playersBought)
     if (t.shortName === 'MI') {
-      await squad
-        .locator('.roster li')
-        .filter({ hasText: 'Rohit Sharma' })
-        .locator('img')
-        .evaluate((img) => img.decode())
-      await squad.screenshot({ path: '../evidence/player-squad.png' })
+      await cards.filter({ hasText: 'Rohit Sharma' }).locator('.portrait img').evaluate((img) => img.decode())
     }
-    assert.equal(earlier.length, t.totalPlayers - t.playersBought)
-    names.push(...earlier)
-    await page.getByRole('button', { name: 'Franchises', exact: true }).click()
+    await squadView('Auction buys').click()
+    const bought = players.filter((p) => p.teamId === t.id)
+    assert.equal(await cards.count(), t.playersBought)
+    assert.deepEqual(await cards.locator('h3').allTextContents(), bought.map((p) => p.displayName))
   }
   assert.equal(new Set(names.map((n) => n.toLowerCase().replace(/[^a-z]/g, ''))).size, 249)
-  await page.locator('.team').filter({ hasText: 'Mumbai Indians' }).click()
-  await page.getByText('8 results').waitFor()
-  await page.fill('input[type=search]', 'Pathirana')
-  assert.equal(await page.locator('tbody tr').count(), 1)
+  await profile.getByRole('button', { name: 'MI', exact: true }).click()
+  await squadView('Auction buys').click()
+  await profile.getByLabel('Player role').selectOption('Bowler')
+  await profile.getByLabel('Search squad').fill('Pathirana')
+  assert.equal(await cards.count(), 1)
+  assert.match(await cards.first().innerText(), /28\.00 Cr/)
   const analytics = page.getByRole('button', { name: 'Analytics' })
   await analytics.focus()
   await page.keyboard.press('Enter')
   await page.locator('.insights').waitFor()
   assert.equal(await page.locator('main:focus').count(), 1)
+  await checkLayout('analytics')
   const values = page.locator('.insights ol strong')
   const spend = teams.map((t) =>
     players.reduce((sum, p) => (p.teamId === t.id ? sum + p.winningBid : sum), 0),
@@ -145,8 +173,8 @@ try {
   }
   await page.screenshot({ path: '../evidence/phase7-mobile.png', fullPage: true })
   await page.locator('.insights ol button').filter({ hasText: 'Mumbai Indians' }).click()
-  await page.locator('.squad').getByText('16 before auction').waitFor()
-  await page.getByText('8 results').waitFor()
+  await profile.getByText('Mumbai Indians').waitFor()
+  assert.equal(await cards.count(), 24)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.click('nav button')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -178,7 +206,7 @@ try {
   await page.getByRole('alert').waitFor()
   await checkPrivacy()
   await page.getByRole('button', { name: 'Retry' }).click()
-  await page.locator('.totals').waitFor()
+  await profile.waitFor()
   assert.equal(reads, 2)
   assert.deepEqual(errors, [])
   assert.deepEqual(external, [])
